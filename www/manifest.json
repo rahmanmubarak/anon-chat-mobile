@@ -1,6 +1,6 @@
-﻿{
-  "name": "AnonChat",
-  "short_name": "AnonChat",
+{
+  "name": "TebakSiapa",
+  "short_name": "TebakSiapa",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0b141a",
