@@ -27,26 +27,154 @@
     .muted { color:var(--muted); font-size:13px; }
     .hidden { display:none; }
   </style>
+<style id="fb-auth-gate-style">
+  body.auth-locked { overflow: hidden; margin: 0; background: #f0f2f5; }
+  body.auth-locked #app-shell { display: none !important; }
+  #auth-gate {
+    position: fixed; inset: 0; z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px; background: #f0f2f5;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  }
+  #auth-gate.hidden { display: none; }
+  .fb-wrap {
+    width: 100%; max-width: 920px;
+    display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 36px; align-items: center;
+  }
+  @media (max-width: 768px) { .fb-wrap { grid-template-columns: 1fr; gap: 16px; } }
+  .fb-brand h1 { margin: 0 0 8px; color: #1877f2; font-size: 42px; letter-spacing: -1px; }
+  .fb-brand p { margin: 0; color: #1c1e21; font-size: 20px; line-height: 1.35; }
+  .fb-card {
+    background: #fff; padding: 18px; border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.12);
+  }
+  .fb-card input, .fb-card textarea {
+    width: 100%; box-sizing: border-box; padding: 12px 14px; margin-bottom: 10px;
+    border: 1px solid #dddfe2; border-radius: 6px; font-size: 15px;
+  }
+  .fb-btn-primary {
+    width: 100%; padding: 12px; border: 0; border-radius: 6px;
+    background: #1877f2; color: #fff; font-size: 17px; font-weight: 700; cursor: pointer;
+  }
+  .fb-divider { border-top: 1px solid #dadde1; margin: 14px 0; }
+  .fb-btn-secondary {
+    display: block; width: fit-content; margin: 0 auto; padding: 11px 16px;
+    border: 0; border-radius: 6px; background: #42b72a; color: #fff;
+    font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  .fb-modal-backdrop {
+    position: fixed; inset: 0; background: rgba(255,255,255,.82);
+    display: none; align-items: center; justify-content: center; padding: 16px; z-index: 10000;
+  }
+  .fb-modal-backdrop.open { display: flex; }
+  .fb-modal {
+    width: 100%; max-width: 430px; background: #fff; border-radius: 8px;
+    box-shadow: 0 8px 28px rgba(0,0,0,.22); padding: 18px;
+  }
+  .fb-modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .fb-modal-head h3 { margin: 0; font-size: 22px; }
+  .fb-close { border: 0; background: transparent; font-size: 24px; cursor: pointer; }
+  .fb-error { color: #c91c2d; font-size: 13px; margin: 4px 0 10px; min-height: 18px; }
+</style>
+<style id="anon-splash-style">
+  #app-splash {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: #000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 48px 24px 36px;
+    box-sizing: border-box;
+    opacity: 1;
+    transition: opacity 0.45s ease;
+  }
+  #app-splash.splash-hide {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .splash-spacer { height: 24px; }
+  .splash-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+  .splash-logo {
+    width: min(260px, 68vw);
+    max-height: 46vh;
+    object-fit: contain;
+    filter: drop-shadow(0 0 18px rgba(74, 158, 255, 0.35));
+  }
+  .splash-footer {
+    color: rgba(255, 255, 255, 0.72);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+  .splash-footer strong {
+    display: block;
+    margin-top: 4px;
+    color: #fff;
+    font-size: 14px;
+    letter-spacing: 0.18em;
+  }
+</style>
 </head>
 <body>
-<section id="auth-panel" style="border:1px solid #ccc;padding:12px;margin:12px 0;border-radius:8px;">
-  <h3>Akun & Profil (Ala Facebook)</h3>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-    <input id="regEmail" type="email" placeholder="Email" />
-    <input id="regPassword" type="password" placeholder="Password (min 6)" />
-    <input id="regAlias" type="text" placeholder="Nama Samaran" />
-    <input id="regBirthDate" type="date" />
-    <input id="regBurden" type="text" placeholder="Beban hidup singkat" />
-    <button id="btnRegister" type="button">Daftar</button>
-    <button id="btnLogin" type="button">Masuk</button>
+<div id="app-splash" aria-hidden="true">
+  <div class="splash-spacer"></div>
+  <div class="splash-center">
+    <img class="splash-logo" src="./splash.jpg" alt="anonchat" />
   </div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-    <label>Umur Min: <input id="matchMinAge" type="number" min="17" max="99" value="18" style="width:64px" /></label>
-    <label>Umur Maks: <input id="matchMaxAge" type="number" min="17" max="99" value="35" style="width:64px" /></label>
-    <span id="profileSummary">Umur: -</span>
+  <div class="splash-footer">
+    from
+    <strong>ANON LABS</strong>
   </div>
-</section>
-  <header>
+</div>
+<div id="auth-gate">
+  <div class="fb-wrap">
+    <div class="fb-brand">
+      <h1>anonchat</h1>
+      <p>Masuk untuk mulai mengobrol anonim dan mencocokkan teman cerita sesuai rentang umur.</p>
+    </div>
+    <div class="fb-card">
+      <form id="fbLoginForm">
+        <input id="loginEmail" type="email" placeholder="Email" required />
+        <input id="loginPassword" type="password" placeholder="Kata sandi" required />
+        <div id="loginError" class="fb-error"></div>
+        <button type="submit" class="fb-btn-primary">Masuk</button>
+      </form>
+      <div class="fb-divider"></div>
+      <button id="openRegisterModalBtn" type="button" class="fb-btn-secondary">Buat akun baru</button>
+    </div>
+  </div>
+
+  <div id="registerModal" class="fb-modal-backdrop" aria-hidden="true">
+    <div class="fb-modal">
+      <div class="fb-modal-head">
+        <h3>Daftar</h3>
+        <button id="closeRegisterModalBtn" type="button" class="fb-close" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="fbRegisterForm">
+        <input id="regEmail" type="email" placeholder="Email" required />
+        <input id="regPassword" type="password" minlength="6" placeholder="Kata sandi baru (min. 6 karakter)" required />
+        <input id="regAlias" type="text" placeholder="Nama samaran" required />
+        <label style="display:block;font-size:12px;color:#606770;margin-bottom:4px;">Tanggal lahir</label>
+        <input id="regBirthDate" type="date" required />
+        <textarea id="regBurden" rows="2" placeholder="Beban hidup singkat (opsional)"></textarea>
+        <div id="registerError" class="fb-error"></div>
+        <button type="submit" class="fb-btn-secondary" style="width:100%;">Daftar</button>
+      </form>
+    </div>
+  </div>
+</div>
+<header>
     <div>
       <strong>AnonChat</strong>
       <div class="muted" id="sessionInfo">Menyiapkan sesi...</div>
@@ -413,6 +541,148 @@
   }
 })();
 </script>
+<script id="fb-auth-gate-script">
+(function () {
+  const API_BASE = typeof API !== "undefined" ? API : "https://affect-placing-invision-fall.trycloudflare.com";
+  const byId = (id) => document.getElementById(id);
+
+  // Bungkus konten lama di luar #auth-gate agar bisa disembunyikan saat belum login
+  const gateEl = byId("auth-gate");
+  if (!byId("app-shell") && gateEl) {
+    const shell = document.createElement("div");
+    shell.id = "app-shell";
+    const nodes = Array.from(document.body.childNodes).filter(
+      (n) => n !== gateEl && n.id !== "fb-auth-gate-style" && n.id !== "fb-auth-gate-script"
+    );
+    nodes.forEach((n) => shell.appendChild(n));
+    document.body.insertBefore(shell, gateEl);
+  }
+
+  function applyAuthState(isLoggedIn) {
+    document.body.classList.toggle("auth-locked", !isLoggedIn);
+    gateEl?.classList.toggle("hidden", isLoggedIn);
+  }
+
+  function saveAuth(data) {
+    if (data.accessToken) localStorage.setItem("anon_token", data.accessToken);
+    if (data.sessionId) localStorage.setItem("anon_session_id", data.sessionId);
+    if (data.user) localStorage.setItem("anon_user", JSON.stringify(data.user));
+    applyAuthState(true);
+    window.dispatchEvent(new CustomEvent("anon:auth-changed", { detail: data }));
+  }
+
+  window.logoutAnon = function () {
+    localStorage.removeItem("anon_token");
+    localStorage.removeItem("anon_session_id");
+    localStorage.removeItem("anon_user");
+    applyAuthState(false);
+  };
+
+  window.getMatchAgeRange = function () {
+    try {
+      const u = JSON.parse(localStorage.getItem("anon_user") || "{}");
+      return {
+        minAge: Number(byId("matchMinAge")?.value || u.preferred_min_age || 18),
+        maxAge: Number(byId("matchMaxAge")?.value || u.preferred_max_age || 60),
+      };
+    } catch {
+      return { minAge: 18, maxAge: 60 };
+    }
+  };
+
+  byId("openRegisterModalBtn")?.addEventListener("click", () => {
+    byId("registerError").textContent = "";
+    byId("registerModal")?.classList.add("open");
+  });
+  byId("closeRegisterModalBtn")?.addEventListener("click", () => {
+    byId("registerModal")?.classList.remove("open");
+  });
+
+  byId("fbLoginForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    byId("loginError").textContent = "";
+    const res = await fetch(API_BASE + "/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: byId("loginEmail").value.trim(),
+        password: byId("loginPassword").value,
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      byId("loginError").textContent = data.error || "Email atau kata sandi salah.";
+      return;
+    }
+    saveAuth(data);
+  });
+
+  byId("fbRegisterForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    byId("registerError").textContent = "";
+    const res = await fetch(API_BASE + "/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: byId("regEmail").value.trim(),
+        password: byId("regPassword").value,
+        alias_name: byId("regAlias").value.trim(),
+        birth_date: byId("regBirthDate").value,
+        life_burden: byId("regBurden").value.trim(),
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      byId("registerError").textContent = data.error || "Pendaftaran gagal.";
+      return;
+    }
+    byId("registerModal")?.classList.remove("open");
+    saveAuth(data);
+  });
+
+  // Cek awal token ke server agar sesi yang sudah terhapus/kedaluwarsa kembali ke layar login
+  const existingToken = localStorage.getItem("anon_token");
+  if (!existingToken) {
+    applyAuthState(false);
+  } else {
+    applyAuthState(true);
+    fetch(API_BASE + "/profile/me", {
+      headers: { Authorization: "Bearer " + existingToken },
+    }).then((r) => {
+      if (r.status === 401) window.logoutAnon();
+    }).catch(() => {});
+  }
+})();
+</script>
+<script id="anon-splash-script">
+(function () {
+  const splash = document.getElementById("app-splash");
+  if (!splash) return;
+  const startedAt = Date.now();
+  const minDurationMs = 1200;
+  let dismissed = false;
+
+  function hideSplash() {
+    if (dismissed) return;
+    dismissed = true;
+    const elapsed = Date.now() - startedAt;
+    const wait = Math.max(0, minDurationMs - elapsed);
+    setTimeout(() => {
+      splash.classList.add("splash-hide");
+      setTimeout(() => splash.remove(), 500);
+    }, wait);
+  }
+
+  if (document.readyState === "complete") {
+    hideSplash();
+  } else {
+    window.addEventListener("load", hideSplash, { once: true });
+    setTimeout(hideSplash, 2600);
+  }
+})();
+</script>
 </body>
 </html>
+
+
 
