@@ -29,6 +29,23 @@
   </style>
 </head>
 <body>
+<section id="auth-panel" style="border:1px solid #ccc;padding:12px;margin:12px 0;border-radius:8px;">
+  <h3>Akun & Profil (Ala Facebook)</h3>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+    <input id="regEmail" type="email" placeholder="Email" />
+    <input id="regPassword" type="password" placeholder="Password (min 6)" />
+    <input id="regAlias" type="text" placeholder="Nama Samaran" />
+    <input id="regBirthDate" type="date" />
+    <input id="regBurden" type="text" placeholder="Beban hidup singkat" />
+    <button id="btnRegister" type="button">Daftar</button>
+    <button id="btnLogin" type="button">Masuk</button>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+    <label>Umur Min: <input id="matchMinAge" type="number" min="17" max="99" value="18" style="width:64px" /></label>
+    <label>Umur Maks: <input id="matchMaxAge" type="number" min="17" max="99" value="35" style="width:64px" /></label>
+    <span id="profileSummary">Umur: -</span>
+  </div>
+</section>
   <header>
     <div>
       <strong>AnonChat</strong>
@@ -329,5 +346,73 @@
       await loadFeed();
     })();
   </script>
+<script>
+(function () {
+  const API_BASE = typeof API !== "undefined" ? API : "https://affect-placing-invision-fall.trycloudflare.com";
+  const byId = (id) => document.getElementById(id);
+
+  function saveAuthSession(data) {
+    if (data.accessToken) localStorage.setItem("anon_token", data.accessToken);
+    if (data.sessionId) localStorage.setItem("anon_session_id", data.sessionId);
+    if (data.user) {
+      localStorage.setItem("anon_user", JSON.stringify(data.user));
+      const el = byId("profileSummary");
+      if (el) {
+        el.textContent = `${data.user.alias_name || "Anonim"} | Umur: ${data.user.age ?? "-"} | Beban: ${data.user.life_burden || "-"}`;
+      }
+      if (data.user.preferred_min_age && byId("matchMinAge")) byId("matchMinAge").value = data.user.preferred_min_age;
+      if (data.user.preferred_max_age && byId("matchMaxAge")) byId("matchMaxAge").value = data.user.preferred_max_age;
+    }
+    const info = byId("sessionInfo");
+    if (info && data.sessionId) info.textContent = "Session: " + data.sessionId;
+  }
+
+  byId("btnRegister")?.addEventListener("click", async () => {
+    const payload = {
+      email: byId("regEmail")?.value.trim(),
+      password: byId("regPassword")?.value,
+      alias_name: byId("regAlias")?.value.trim(),
+      birth_date: byId("regBirthDate")?.value,
+      life_burden: byId("regBurden")?.value.trim()
+    };
+    const res = await fetch(API_BASE + "/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) return alert(data.error || "Gagal daftar");
+    saveAuthSession(data);
+    alert("Pendaftaran berhasil!");
+  });
+
+  byId("btnLogin")?.addEventListener("click", async () => {
+    const payload = {
+      email: byId("regEmail")?.value.trim(),
+      password: byId("regPassword")?.value
+    };
+    const res = await fetch(API_BASE + "/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) return alert(data.error || "Gagal login");
+    saveAuthSession(data);
+    alert("Login berhasil!");
+  });
+
+  window.getMatchAgeRange = () => ({
+    minAge: Number(byId("matchMinAge")?.value || 18),
+    maxAge: Number(byId("matchMaxAge")?.value || 60)
+  });
+
+  const cachedUser = localStorage.getItem("anon_user");
+  if (cachedUser) {
+    try { saveAuthSession({ user: JSON.parse(cachedUser), sessionId: localStorage.getItem("anon_session_id") }); } catch {}
+  }
+})();
+</script>
 </body>
 </html>
+
