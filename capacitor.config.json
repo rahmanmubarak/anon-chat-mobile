@@ -1,5 +1,13 @@
 {
   "appId": "com.anonchat.app",
   "appName": "AnonChat",
-  "webDir": "www"
+  "webDir": "www",
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#000000",
+      "showSpinner": false
+    }
+  }
 }
